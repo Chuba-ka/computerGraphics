@@ -65,27 +65,53 @@ because relative paths are used.
 along with an application. Look for a comment in this file to see
 how to compile your shaders.
 
-### Truncated tetrahedron and projection
+### Laboratory 2: camera and lighting (base assignment)
 
-The application displays a regular truncated tetrahedron: 12 vertices, 18 edges,
-four equilateral triangles, and four regular hexagons. The original tetrahedron
-has vertices `(1,1,1)`, `(1,-1,-1)`, `(-1,1,-1)`, and `(-1,-1,1)`.
-Each directed edge from `A` to `B` produces a vertex `(2*A + B)/3`;
-all new edges have length `sqrt(8)/3`.
+The regular truncated tetrahedron from laboratory 1 is rendered as triangles by
+Vulkan with a depth buffer. Each vertex has a position and a procedurally computed
+face normal. Shared corners are duplicated between faces to keep edges sharp.
+Filled mode evaluates Blinn–Phong lighting in the fragment shader in world space;
+wireframe uses a constant light-blue color so all edges remain visible:
 
-Rotate with the X/Y/Z sliders or drag the view. Scroll to zoom. Toggle perspective,
-wireframe (including hidden edges), or automatic rotation. Orange faces are
-triangles; blue faces are hexagons. Filled mode hides back faces and shades the
-visible faces.
+`ambientColor * ambientIntensity * albedo + lightColor * lightIntensity * (albedo * max(N·L, 0) + specularColor * max(N·H, 0)^shininess)`
 
-Geometry and rotations are computed on the CPU. For a camera at `(0,0,d)`, with
-`d=6`, perspective projection onto `z=0` is `x'=d*x/(d-z)`, `y'=d*y/(d-z)`.
-Orthographic projection is `x'=x`, `y'=y`. Screen coordinates apply a uniform
-scale, shift the origin to the canvas center, and invert Y. ImGui submits the
-resulting 2D polygons through its Vulkan renderer.
+The specular term is zero when the face points away from the light. `L` points
+toward the light, `V` toward the camera, and `H = normalize(L + V)`.
 
-The standalone geometry test checks face regularity, planarity, winding, edge
-lengths, closed topology, and rotation:
+Use the ImGui panel to change:
+
+- **View:** perspective/orthographic projection, wireframe with all 18 edges
+  (including hidden ones, without triangulation diagonals), automatic rotation,
+  zoom, and reset. Drag the scene with the left mouse button to rotate the model;
+  scroll outside the ImGui panel to zoom. Zoom works in both projection modes.
+- **Camera:** world position, pitch/yaw/roll, vertical field of view in degrees,
+  near/far clipping planes, and reset. Initially the camera is at `(0,0,4)`,
+  looking along `-Z`, with `+Y` up. Rotations apply about X, then Y, then Z.
+- **Directional light:** ray direction in world space, RGB color, and intensity.
+  A zero direction uses `(0,0,-1)` as a fallback.
+- **Ambient light:** RGB color and intensity.
+- **Material:** albedo, specular color, and shininess. Separate face colors restore
+  orange triangles and blue hexagons; albedo tints these colors. Disable this
+  option for a uniform albedo across the solid.
+- **Model:** rotation about X/Y/Z.
+
+Only the base assignment is implemented: one directional source, ambient light,
+and one material. All GPU parameters use a single uniform buffer and descriptor
+set. Point lights, spotlights, separate scene/model descriptor sets, and light
+visualization are outside this implementation.
+
+`glslc` must be available when configuring CMake. Both lighting shaders compile
+as part of the build; their paths are resolved relative to the configured source
+directory, so the executable may be launched from another working directory.
+
+```bash
+cmake --preset debug
+cmake --build build-debug --parallel
+./build-debug/vulkan-starter-app
+```
+
+The standalone geometry test checks face regularity, planarity, outward winding,
+edge lengths, closed topology, and rotation:
 
 ```bash
 c++ -std=c++20 -Wall -Wextra -Isource tests/tetrahedron_test.cpp source/tetrahedron.cpp -o /tmp/tetrahedron-test
