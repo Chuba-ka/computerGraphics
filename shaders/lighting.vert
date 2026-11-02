@@ -2,6 +2,8 @@
 layout(location = 0) in vec3 position;
 layout(location = 1) in vec3 normal;
 layout(location = 2) in float triangle;
+layout(location = 3) in vec2 uv;
+layout(location = 3) out vec2 textureUV;
 layout(location = 2) flat out float triangleFace;
 layout(location = 0) out vec3 worldPosition;
 layout(location = 1) out vec3 worldNormal;
@@ -20,6 +22,7 @@ layout(set = 0, binding = 0, std140) uniform Scene {
     vec4 options; // perspective, zoom, face colors, wireframe
 } scene;
 void main() {
+    textureUV = uv;
     triangleFace = triangle;
     worldPosition = (scene.model * vec4(position, 1)).xyz;
     worldNormal = mat3(scene.model) * normal;

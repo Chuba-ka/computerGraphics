@@ -114,3 +114,6 @@ if(NOT GLSLC_FOUND)
  message(FATAL_ERROR "glslc is required to compile the lighting shaders")
 endif()
 target_compile_definitions(${PROJECT_NAME} PRIVATE SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders")
+
+target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE ${CMAKE_SOURCE_DIR}/third_party/stb)
+target_compile_definitions(${PROJECT_NAME} PRIVATE TEXTURE_PATH="${CMAKE_SOURCE_DIR}/assets/albedo.png")

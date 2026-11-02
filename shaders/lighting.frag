@@ -2,6 +2,8 @@
 layout(location = 0) in vec3 worldPosition;
 layout(location = 1) in vec3 worldNormal;
 layout(location = 0) out vec4 color;
+layout(location = 3) in vec2 textureUV;
+layout(set = 0, binding = 1) uniform sampler2D albedoTexture;
 layout(location = 2) flat in float triangleFace;
 layout(set = 0, binding = 0, std140) uniform Scene {
     mat4 model;
@@ -22,8 +24,8 @@ void main() {
         color = vec4(180.0/255.0, 220.0/255.0, 1.0, 1.0);
         return;
     }
-    vec3 baseColor = scene.albedo.rgb;
-    if (scene.options.z > 0.5) {
+    vec3 baseColor = scene.albedo.w > 0.5 ? texture(albedoTexture, textureUV).rgb : scene.albedo.rgb;
+    if (scene.albedo.w < 0.5 && scene.options.z > 0.5) {
         baseColor *= triangleFace > 0.5 ? vec3(245, 170, 75)/255.0 : vec3(75, 170, 235)/255.0;
     }
     vec3 N = normalize(worldNormal);
