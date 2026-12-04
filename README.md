@@ -2,7 +2,7 @@
 
 ## Getting started
 
-You need C++ compiler, Vulkan SDK and CMake installed before you can build this project.
+You need a C++ compiler, a Vulkan 1.3 SDK and CMake to build this project.
 
 This project uses C++20 standard and thus requires either of those compilers:
 - GCC 10.X
@@ -148,3 +148,18 @@ wireframe from previous labs remain available. **Texture albedo** is enabled by
 default. Disable it to use the previous material color and **Separate face colors**.
 The wireframe retains its constant color. Texture selection, animated sampling,
 specular textures, and emissive textures are outside the base assignment.
+
+### Laboratory 4: shadow mapping (base assignment)
+
+The directional light casts a shadow from the tetrahedron onto the floor. Each
+frame starts with a Vulkan 1.3 Dynamic Rendering pass that uses a vertex-only
+pipeline to fill a 2048 × 2048 depth image. A LookAt view and an orthographic
+projection define the light's view of the scene. The lighting shader samples
+the result with a `sampler2DShadow` and a strict less-than comparison. Shadowed
+fragments retain ambient light.
+
+The **Shadow map** section in ImGui controls the square projection's width and
+the constant and slope-scaled depth biases. Drag the model or change **Ray
+direction** to see the shadow move. In wireframe mode, the model keeps all 18
+edges visible and its solid geometry continues to cast a shadow on the floor.
+In the orthographic camera mode, tilt the camera down to see the floor.

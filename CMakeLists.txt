@@ -49,6 +49,9 @@ FetchContent_Declare(
 )
 
 find_package(Vulkan REQUIRED)
+if(DEFINED Vulkan_VERSION AND Vulkan_VERSION VERSION_LESS 1.3)
+	message(FATAL_ERROR "Vulkan 1.3 headers are required for Dynamic Rendering")
+endif()
 
 set(GLFW_LIBRARY_TYPE STATIC)
 set(GLFW_BUILD_EXAMPLES OFF)
@@ -93,7 +96,7 @@ if(GLSLC_FOUND)
 		add_custom_command(
 			OUTPUT ${SHADER_BINARY_PATH}
 			COMMAND glslc ${SHADER_SOURCE} -o ${SHADER_BINARY_PATH}
-			DEPENDS ${SHADER_SOURCE}
+			DEPENDS ${SHADER_SOURCE} ${CMAKE_SOURCE_DIR}/shaders/scene.glsl
 			COMMENT "Compiling ${SHADER_FILE} shader"
 		)
 
@@ -105,13 +108,14 @@ if(GLSLC_FOUND)
 
 	compile_shader(lighting.vert)
 	compile_shader(lighting.frag)
+	compile_shader(shadow.vert)
 
 	add_custom_target(shaders DEPENDS ${_SHADER_BINARIES})
 	add_dependencies(${PROJECT_NAME} shaders)
 endif()
 
 if(NOT GLSLC_FOUND)
- message(FATAL_ERROR "glslc is required to compile the lighting shaders")
+ message(FATAL_ERROR "glslc is required to compile the scene shaders")
 endif()
 target_compile_definitions(${PROJECT_NAME} PRIVATE SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders")
 

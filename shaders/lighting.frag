@@ -1,24 +1,24 @@
 #version 450
+#extension GL_GOOGLE_include_directive : require
+#include "scene.glsl"
 layout(location = 0) in vec3 worldPosition;
 layout(location = 1) in vec3 worldNormal;
 layout(location = 0) out vec4 color;
 layout(location = 3) in vec2 textureUV;
 layout(set = 0, binding = 1) uniform sampler2D albedoTexture;
 layout(location = 2) flat in float triangleFace;
-layout(set = 0, binding = 0, std140) uniform Scene {
-    mat4 model;
-    vec4 cameraPosition;
-    vec4 cameraRight;
-    vec4 cameraUp;
-    vec4 cameraForward;
-    vec4 projection; // tan(fov/2), aspect, near, far
-    vec4 lightDirection; // direction in which light travels
-    vec4 lightColor; // rgb, intensity
-    vec4 ambient; // rgb, intensity
-    vec4 albedo;
-    vec4 specular; // rgb, shininess
-    vec4 options; // perspective, zoom, face colors, wireframe
-} scene;
+layout(set = 0, binding = 2) uniform sampler2DShadow shadowMap;
+
+float lightVisibility(vec3 position) {
+    vec3 projected = (scene.lightViewProjection * vec4(position, 1.0)).xyz;
+    vec2 uv = projected.xy * 0.5 + 0.5;
+    if (any(lessThan(uv, vec2(0.0))) || any(greaterThanEqual(uv, vec2(1.0))) ||
+        projected.z < 0.0 || projected.z >= 1.0) {
+        return 1.0;
+    }
+    return texture(shadowMap, vec3(uv, projected.z));
+}
+
 void main() {
     if (scene.options.w > 0.5) {
         color = vec4(180.0/255.0, 220.0/255.0, 1.0, 1.0);
@@ -38,7 +38,7 @@ void main() {
     float diffuse = max(dot(N, L), 0.0);
     float highlight = diffuse > 0.0 ? pow(max(dot(N, H), 0.0), scene.specular.w) : 0.0;
     vec3 result = scene.ambient.rgb * scene.ambient.w * baseColor
-                + scene.lightColor.rgb * scene.lightColor.w *
+                + lightVisibility(worldPosition) * scene.lightColor.rgb * scene.lightColor.w *
                   (baseColor * diffuse + scene.specular.rgb * highlight);
     color = vec4(result, 1.0);
 }

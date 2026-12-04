@@ -7,7 +7,7 @@ cd "$report_dir"
 mkdir -p build/work build/pdf
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$report_dir/build/cache}"
 
-report_filename="${1:-308_Храмов_Лаб3.pdf}"
+report_filename="${1:-308_Храмов_Лаб4.pdf}"
 case "$report_filename" in
   */*|''|.|..) echo 'Укажите только имя PDF, без пути.' >&2; exit 2 ;;
   *.pdf) ;;
